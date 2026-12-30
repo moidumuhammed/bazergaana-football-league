@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bazergaana Football League · Auction Desk</title>
+<meta name="claude:search" content="A live player-auction tracker for a seven-team football league. Put a player on the block, set the bid, tap the winning team, and the page tracks each team's purse, squad and spending. It has tabs for auction, teams, players and analytics, in a dark scoreboard style. Similar to an IPL auction tracker.">
+<style>
+:root{color-scheme:dark;--bg:#0b0c0f;--panel:#14161b;--panel2:#1b1e25;--line:#262a33;--tx:#e9ebef;--mut:#8d93a0;--acc:#c8f031;--acc-tx:#0b0c0f;--bad:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:rgba(11,12,15,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1200px;margin:0 auto;padding:10px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.02em;font-size:17px}
+.brand span{color:var(--acc)}
+.sync{font-size:12px;color:var(--mut);margin-left:auto;display:flex;gap:8px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block}
+.dot.on{background:var(--ok)}.dot.off{background:#f5b301}
+.tabs{max-width:1200px;margin:0 auto;padding:0 10px;display:flex;gap:4px;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;color:var(--mut);font-weight:600;white-space:nowrap}
+.tab.on{color:var(--tx);border-color:var(--acc)}
+main{max-width:1200px;margin:0 auto;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stat small{color:var(--mut);font-size:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+h2{margin:0 0 10px;font-size:15px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.grid2{display:grid;grid-template-columns:320px 1fr;gap:14px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:13px;color:var(--mut)}
+.chip.on{background:var(--acc);color:var(--acc-tx);border-color:var(--acc);font-weight:700}
+.plist{display:flex;flex-direction:column;gap:4px;max-height:52vh;overflow:auto}
+.prow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;background:var(--panel2);border:1px solid transparent;text-align:left;width:100%}
+.prow.cur{border-color:var(--acc)}
+.prow.sold{opacity:.5}
+.pos{font-size:11px;font-weight:800;padding:2px 6px;border-radius:5px;background:#2a2f3a;color:#cfd4de;min-width:34px;text-align:center}
+.pos.GK{background:#3a2f12;color:#ffd166}.pos.FW{background:#3a1a1a;color:#ff8f8f}.pos.CM{background:#12302a;color:#6ee7c0}.pos.CB{background:#172a46;color:#8fb8ff}.pos.UNR{background:#2e2340;color:#c9a7ff}
+.tag{font-size:11px;padding:2px 7px;border-radius:999px;font-weight:700;color:#0b0c0f;white-space:nowrap}
+.block{text-align:center;padding:6px 0 2px}
+.block .nm{font-size:30px;font-weight:800;line-height:1.1}
+.price{font-size:56px;font-weight:900;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1.1;margin:6px 0}
+.bidrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-weight:700}
+.btn:hover{border-color:var(--mut)}
+.btn.pri{background:var(--acc);color:var(--acc-tx);border-color:var(--acc)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+input,select{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:9px;padding:8px 10px;font:inherit}
+input.pin{width:110px;text-align:center;font-weight:800;font-size:18px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.tbtn{background:var(--panel2);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:9px 10px;text-align:left}
+.tbtn:hover:not(:disabled){background:#242833}
+.tbtn:disabled{opacity:.35;cursor:not-allowed}
+.tbtn b{display:block}.tbtn small{color:var(--mut);display:block;font-size:12px}
+.empty{color:var(--mut);text-align:center;padding:30px 0}
+.log{display:flex;flex-direction:column;gap:5px;max-height:240px;overflow:auto}
+.lrow{display:flex;gap:8px;align-items:center;font-size:14px;padding:6px 8px;background:var(--panel2);border-radius:8px}
+.lrow .sp{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums}
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.tcard{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:12px}
+.tcard h3{margin:0;font-size:18px}
+.sub{color:var(--mut);font-size:13px}
+.bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--c,var(--acc));border-radius:99px}
+.pills{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+.pill{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line)}
+.pill.z{color:var(--bad);border-color:#5b2a2a}
+.roster{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.rrow{display:flex;gap:8px;align-items:center;font-size:14px}
+.rrow .sp{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+td.n,th.n{text-align:center;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.hb{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.hb .l{width:90px;flex:none}
+.hb .t{flex:1;height:18px;background:var(--panel2);border-radius:6px;overflow:hidden;position:relative}
+.hb .t i{display:block;height:100%;background:var(--c);border-radius:6px}
+.hb .v{width:78px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;flex:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:380px;width:100%}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--acc);color:var(--acc-tx);font-weight:800;padding:10px 16px;border-radius:12px;z-index:30;max-width:92vw;text-align:center}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.set label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+.set input{width:100%}
+</style>
+
+<div class="top">
+  <div class="top-in">
+    <div class="brand">BAZER<span>GAANA</span> · Auction Desk</div>
+    <div class="sync"><span class="dot" id="dot"></span><span id="syncTxt">Loading…</span></div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</div>
+<main id="main"></main>
+<div id="overlay"></div>
+
+<script>
+(function(){
+const TEAMS=[
+ {id:'titan',name:'Titan FC',cap:'Abdu',mgr:'Kannan',c:'#f5b301'},
+ {id:'inter',name:'FC Inter',cap:'Sangeeth',mgr:'Rabeeh',c:'#3b82f6'},
+ {id:'santos',name:'Santos FC',cap:'Hari',mgr:'Ajay',c:'#e5e7eb'},
+ {id:'united',name:'United FC',cap:'Sahel',mgr:'Basith',c:'#ef4444'},
+ {id:'osaaka',name:'Osaaka FC',cap:'Vidhu',mgr:'Yadhu',c:'#22c55e'},
+ {id:'ragnar',name:'Ragnar',cap:'Ajin',mgr:'Adarsh JP',c:'#a855f7'},
+ {id:'etihad',name:'Etihad FC',cap:'Abhinand',mgr:'Noufal',c:'#38bdf8'}];
+const CATS=[['GK','Goalkeepers'],['FW','Forwards'],['CM','Midfielders'],['CB','Defenders'],['UNR','Unregistered']];
+const RAW={
+ GK:['Sreehari','Nabhan','Nihad','Aneeq','Amal','Ameen','Minshaj'],
+ FW:['Shinas','Yaseen','Harikrishna','Sreedev','Aadarsh','Abhiram','Athul Krishna','Sivadath','Mohammed Safvan','Ramshad','Muhammed Afthab','Nived N'],
+ CM:['Sanjay','Aswinraj','Jibin','Daniel','Ziyad','Abhijith','Ashish','Athul','Aman','Anirudh','Dhanesh','Mohammed Risan','Moidu'],
+ CB:['Athif','Nidhin Das K','Mohammed Nafees','Vaishnav','Rohith','Irfan','Mohammed Sha'],
+ UNR:['Adithyan','Arjun S','Anwin','Afeef','Akshay M','Akshay K P','Indrajith','Sayooj','Vivek','Nizam','Sinan Ibru','Adhil','Pranav','Prajin','Navaneeth','Abhi']};
+const PLAYERS=[];
+CATS.forEach(([k])=>RAW[k].forEach((n,i)=>PLAYERS.push({id:k+String(i+1).padStart(2,'0'),name:n,cat:k})));
+const PBY={};PLAYERS.forEach(p=>PBY[p.id]=p);
+const TBY={};TEAMS.forEach(t=>TBY[t.id]=t);
+const DEF={purse:1000,minBid:40,step:10,squad:9};
+let cfg={...DEF},sales={};
+let tab='auction',cur=null,bid=DEF.minBid,fcat='ALL',pf={q:'',cat:'ALL',st:'ALL'};
+let db=null,remote=false;
+const LS='bgl_auction_v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=n=>'₹'+Number(n).toLocaleString('en-IN');
+
+/* ---------- persistence ---------- */
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){sales=j.sales||{};cfg={...DEF,...(j.cfg||{})}}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({sales,cfg}))}catch(e){}}
+function fail(e){toast('Could not save: '+(e&&e.message||'error'))}
+function putSale(s){sales[s.pid]=s;render();if(remote&&db){try{db.doc('sales/'+s.pid).set(s).catch(fail)}catch(e){fail(e)}}else saveLocal()}
+function delSale(pid){delete sales[pid];render();if(remote&&db){try{db.doc('sales/'+pid).delete().catch(fail)}catch(e){fail(e)}}else saveLocal()}
+function putCfg(){render();if(remote&&db){try{db.doc('config/main').set(cfg).catch(fail)}catch(e){fail(e)}}else saveLocal()}
+function setSync(){ $('dot').className='dot '+(remote?'on':'off'); $('syncTxt').textContent=remote?'Auto-saved · all changes kept':'Saved on this device only'}
+
+/* ---------- derived ---------- */
+function teamStats(t){
+ const mine=Object.values(sales).filter(s=>s.team===t.id);
+ const spent=mine.reduce((a,s)=>a+s.price,0);
+ const left=cfg.purse-spent;
+ const slots=Math.max(0,cfg.squad-1-mine.length);
+ const max=slots>0?left-cfg.minBid*(slots-1):0;
+ const by={};CATS.forEach(([k])=>by[k]=[]);
+ mine.forEach(s=>{const p=PBY[s.pid];if(p)by[p.cat].push(s)});
+ return {mine,spent,left,slots,max,by,count:mine.length+1};
+}
+const unsold=()=>PLAYERS.filter(p=>!sales[p.pid||p.id]);
+const isSold=id=>!!sales[id];
+
+/* ---------- ui helpers ---------- */
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function ask(msg,yes,label){
+ $('overlay').innerHTML='<div class="modal"><div class="mbox"><p style="margin-top:0">'+esc(msg)+'</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="mn">Cancel</button><button class="btn pri" id="my">'+esc(label||'Confirm')+'</button></div></div></div>';
+ $('mn').onclick=()=>$('overlay').innerHTML='';
+ $('my').onclick=()=>{$('overlay').innerHTML='';yes()};
+}
+const teamTag=t=>'<span class="tag" style="background:'+t.c+'">'+esc(t.name)+'</span>';
+
+/* ---------- tabs ---------- */
+const TABS=[['auction','Auction'],['teams','Teams'],['players','Players'],['stats','Analytics'],['settings','Settings']];
+function renderTabs(){
+ $('tabs').innerHTML=TABS.map(([k,l])=>'<button class="tab'+(tab===k?' on':'')+'" data-t="'+k+'">'+l+'</button>').join('');
+ $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+}
+
+function topStats(){
+ const all=Object.values(sales);const sp=all.reduce((a,s)=>a+s.price,0);
+ const hi=all.reduce((a,s)=>!a||s.price>a.price?s:a,null);
+ return '<div class="stats">'+
+ '<div class="stat"><b>'+all.length+' / '+PLAYERS.length+'</b><small>Players sold</small></div>'+
+ '<div class="stat"><b>'+(PLAYERS.length-all.length)+'</b><small>Still unsold</small></div>'+
+ '<div class="stat"><b>'+R(sp)+'</b><small>Total spent</small></div>'+
+ '<div class="stat"><b>'+(all.length?R(Math.round(sp/all.length)):'—')+'</b><small>Average price</small></div>'+
+ '<div class="stat"><b>'+(hi?R(hi.price):'—')+'</b><small>'+(hi?esc(PBY[hi.pid].name):'Highest sale')+'</small></div></div>';
+}
+
+/* ---------- auction ---------- */
+function curList(){return PLAYERS.filter(p=>(fcat==='ALL'||p.cat===fcat))}
+function pickNext(){const l=curList().filter(p=>!isSold(p.id));return l.length?l[0].id:null}
+function renderAuction(){
+ const list=curList();
+ const chips=[['ALL','All']].concat(CATS.map(([k])=>[k,k])).map(([k,l])=>'<button class="chip'+(fcat===k?' on':'')+'" data-c="'+k+'">'+l+'</button>').join('');
+ const rows=list.map(p=>{const s=sales[p.id];const t=s&&TBY[s.team];
+  return '<button class="prow'+(cur===p.id?' cur':'')+(s?' sold':'')+'" data-p="'+p.id+'"><span class="pos '+p.cat+'">'+p.cat+'</span><span>'+esc(p.name)+'</span>'+(s?'<span style="margin-left:auto">'+teamTag(t)+' <b>'+R(s.price)+'</b></span>':'')+'</button>'}).join('');
+ let blockHtml;
+ if(!cur||!PBY[cur]){
+  blockHtml='<div class="empty">Pick a player from the list, or<br><br><button class="btn pri" id="rnd">Draw a random unsold player</button></div>';
+ }else if(isSold(cur)){
+  const s=sales[cur],t=TBY[s.team];
+  blockHtml='<div class="block"><div class="nm">'+esc(PBY[cur].name)+'</div><div class="sub">Already sold</div><div class="price">'+R(s.price)+'</div><div>'+teamTag(t)+'</div><div class="bidrow"><button class="btn danger" id="unas">Undo this sale</button><button class="btn" id="rnd">Next player</button></div></div>';
+ }else{
+  const p=PBY[cur];
+  const tb=TEAMS.map(t=>{const st=teamStats(t);const ok=st.slots>0&&bid<=st.max&&bid>=cfg.minBid;
+   const why=st.slots<=0?'Squad full':(bid>st.max?'Max bid '+R(st.max):'');
+   return '<button class="tbtn" style="--c:'+t.c+'" data-tm="'+t.id+'"'+(ok?'':' disabled')+'><b>'+esc(t.name)+'</b><small>Purse '+R(st.left)+' · '+st.slots+' slot'+(st.slots===1?'':'s')+'</small><small>'+(why||('Can bid up to '+R(st.max)))+'</small></button>'}).join('');
+  blockHtml='<div class="block"><span class="pos '+p.cat+'">'+p.cat+'</span><div class="nm">'+esc(p.name)+'</div>'+
+   '<div class="price" id="pr">'+R(bid)+'</div>'+
+   '<div class="bidrow"><input class="pin" id="pin" type="number" inputmode="numeric" step="1" value="'+bid+'" min="'+cfg.minBid+'"></div>'+
+   '<div class="sub">Type any price above, or add any amount:</div>'+
+   '<div class="bidrow"><button class="btn sm" data-d="5">+5</button><button class="btn sm" data-d="10">+10</button><button class="btn sm" data-d="20">+20</button><button class="btn sm" data-d="50">+50</button><button class="btn sm" data-d="100">+100</button></div>'+
+   '<div class="bidrow"><button class="btn sm" id="cm">−</button><input class="pin" id="cust" type="number" inputmode="numeric" step="1" placeholder="any amount" style="width:120px;font-size:15px"><button class="btn sm" id="cp1">+</button><button class="btn sm" id="rst">Reset to '+cfg.minBid+'</button></div>'+
+   '<div class="sub" style="margin-top:8px">Tap the team that wins the bid</div><div class="tgrid">'+tb+'</div>'+
+   '<div class="bidrow" style="margin-top:12px"><button class="btn sm" id="skip">Skip (stays unsold)</button></div></div>';
+ }
+ const recent=Object.values(sales).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,8).map(s=>'<div class="lrow"><span class="pos '+PBY[s.pid].cat+'">'+PBY[s.pid].cat+'</span><span>'+esc(PBY[s.pid].name)+'</span>'+teamTag(TBY[s.team])+'<span class="sp">'+R(s.price)+'</span><button class="btn sm danger" data-un="'+s.pid+'">Undo</button></div>').join('')||'<div class="sub">No sales yet.</div>';
+ $('main').innerHTML=topStats()+'<div class="grid2"><div class="panel"><h2>Players ('+list.filter(p=>!isSold(p.id)).length+' left)</h2><div class="chips">'+chips+'</div><div class="plist">'+rows+'</div></div>'+
+  '<div style="display:flex;flex-direction:column;gap:14px"><div class="panel"><h2>On the block</h2>'+blockHtml+'</div><div class="panel"><h2>Recent sales</h2><div class="log">'+recent+'</div></div></div></div>';
+ const m=$('main');
+ m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{fcat=b.dataset.c;render()});
+ m.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{cur=b.dataset.p;bid=cfg.minBid;render()});
+ m.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>delSale(b.dataset.un));
+ const rnd=$('rnd');if(rnd)rnd.onclick=()=>{const l=curList().filter(p=>!isSold(p.id));if(!l.length){toast('No unsold players in this filter');return}cur=l[Math.floor(Math.random()*l.length)].id;bid=cfg.minBid;render()};
+ const un=$('unas');if(un)un.onclick=()=>delSale(cur);
+ const sk=$('skip');if(sk)sk.onclick=()=>{const l=curList().filter(p=>!isSold(p.id));const i=l.findIndex(p=>p.id===cur);const n=l[(i+1)%l.length];cur=n?n.id:null;bid=cfg.minBid;render()};
+ m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{bid=Math.max(cfg.minBid,bid+Number(b.dataset.d));render()});
+ const cu=$('cust');
+ const bump=s=>{const v=Math.round(Number(cu.value));if(!isFinite(v)||v<=0){toast('Enter an amount first');return}bid=Math.max(cfg.minBid,bid+s*v);render()};
+ if(cu){$('cp1').onclick=()=>bump(1);$('cm').onclick=()=>bump(-1)}
+ const rs=$('rst');if(rs)rs.onclick=()=>{bid=cfg.minBid;render()};
+ const pin=$('pin');if(pin)pin.onchange=()=>{const v=Math.round(Number(pin.value));bid=isFinite(v)&&v>=cfg.minBid?v:cfg.minBid;pin.blur();render()};
+ m.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{
+  const t=TBY[b.dataset.tm],st=teamStats(t);
+  if(bid<cfg.minBid||bid>st.max||st.slots<=0)return;
+  const pid=cur;putSale({pid,team:t.id,price:bid,ts:Date.now()});
+  toast(PBY[pid].name+' → '+t.name+' for '+R(bid));
+  const nx=curList().filter(p=>!isSold(p.id));cur=nx.length?nx[0].id:null;bid=cfg.minBid;render();
+ });
+}
+
+/* ---------- teams ---------- */
+function renderTeams(){
+ const cards=TEAMS.map(t=>{
+  const st=teamStats(t);const pct=Math.max(0,Math.min(100,st.left/cfg.purse*100));
+  const pills=CATS.map(([k])=>'<span class="pill'+((k!=='UNR'&&st.by[k].length===0)?' z':'')+'">'+k+' '+st.by[k].length+'</span>').join('');
+  const ro=st.mine.sort((a,b)=>b.price-a.price).map(s=>'<div class="rrow"><span class="pos '+PBY[s.pid].cat+'">'+PBY[s.pid].cat+'</span><span>'+esc(PBY[s.pid].name)+'</span><span class="sp">'+R(s.price)+'</span></div>').join('');
+  return '<div class="tcard" style="--c:'+t.c+'"><h3>'+esc(t.name)+'</h3><div class="sub">Captain '+esc(t.cap)+' · Manager '+esc(t.mgr)+'</div>'+
+   '<div class="bar"><i style="width:'+pct+'%"></i></div><div style="display:flex;justify-content:space-between"><b>'+R(st.left)+' left</b><span class="sub">spent '+R(st.spent)+'</span></div>'+
+   '<div class="sub">Squad '+st.count+' / '+cfg.squad+' · max bid now '+(st.slots>0?R(st.max):'—')+'</div>'+
+   '<div class="pills">'+pills+'</div>'+
+   '<div class="roster"><div class="rrow"><span class="pos">C</span><span>'+esc(t.cap)+'</span><span class="sp sub">Captain</span></div>'+ro+'</div></div>'}).join('');
+ $('main').innerHTML=topStats()+'<div class="tcards">'+cards+'</div><p class="sub">Red pills mean the team has no player in that position yet (captains not counted by position).</p>';
+}
+
+/* ---------- players ---------- */
+function renderPlayers(){
+ const q=pf.q.toLowerCase();
+ const list=PLAYERS.filter(p=>(pf.cat==='ALL'||p.cat===pf.cat)&&(pf.st==='ALL'||(pf.st==='SOLD')===isSold(p.id))&&p.name.toLowerCase().includes(q));
+ const cats='<option value="ALL">All positions</option>'+CATS.map(([k,l])=>'<option value="'+k+'"'+(pf.cat===k?' selected':'')+'>'+l+'</option>').join('');
+ const sts=[['ALL','All'],['UNS','Unsold'],['SOLD','Sold']].map(([k,l])=>'<option value="'+k+'"'+(pf.st===k?' selected':'')+'>'+l+'</option>').join('');
+ const rows=list.map(p=>{const s=sales[p.id];return '<tr><td><span class="pos '+p.cat+'">'+p.cat+'</span></td><td>'+esc(p.name)+'</td><td>'+(s?teamTag(TBY[s.team]):'<span class="sub">Unsold</span>')+'</td><td class="n">'+(s?R(s.price):'—')+'</td><td>'+(s?'<button class="btn sm danger" data-un="'+p.id+'">Unassign</button>':'<button class="btn sm" data-bl="'+p.id+'">Put on block</button>')+'</td></tr>'}).join('');
+ $('main').innerHTML=topStats()+'<div class="panel"><div class="toolbar"><input id="q" placeholder="Search player" value="'+esc(pf.q)+'"><select id="fc">'+cats+'</select><select id="fs">'+sts+'</select><span class="sub">'+list.length+' shown</span></div><div class="tw"><table><thead><tr><th>Pos</th><th>Player</th><th>Team</th><th class="n">Price</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+ const q$=$('q');q$.oninput=()=>{pf.q=q$.value;const pos=q$.selectionStart;renderPlayers();const n=$('q');n.focus();n.setSelectionRange(pos,pos)};
+ $('fc').onchange=e=>{pf.cat=e.target.value;render()};
+ $('fs').onchange=e=>{pf.st=e.target.value;render()};
+ $('main').querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>delSale(b.dataset.un));
+ $('main').querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>{cur=b.dataset.bl;bid=cfg.minBid;tab='auction';render();window.scrollTo(0,0)});
+}
+
+/* ---------- analytics ---------- */
+function renderStats(){
+ const all=Object.values(sales);
+ const maxSpent=Math.max(1,...TEAMS.map(t=>teamStats(t).spent));
+ const spendBars=TEAMS.map(t=>{const st=teamStats(t);return '<div class="hb" style="--c:'+t.c+'"><span class="l">'+esc(t.name)+'</span><span class="t"><i style="width:'+(st.spent/maxSpent*100)+'%"></i></span><span class="v">'+R(st.spent)+'</span></div>'}).join('');
+ const avgBars=CATS.map(([k,l])=>{const s=all.filter(x=>PBY[x.pid].cat===k);const a=s.length?s.reduce((x,y)=>x+y.price,0)/s.length:0;return {k,l,a,n:s.length}});
+ const mAvg=Math.max(1,...avgBars.map(x=>x.a));
+ const avgHtml=avgBars.map(x=>'<div class="hb" style="--c:var(--acc)"><span class="l">'+x.k+'</span><span class="t"><i style="width:'+(x.a/mAvg*100)+'%"></i></span><span class="v">'+(x.n?R(Math.round(x.a)):'—')+'</span></div>').join('');
+ const mat=TEAMS.map(t=>{const st=teamStats(t);return '<tr><td><span class="tag" style="background:'+t.c+'">'+esc(t.name)+'</span></td>'+CATS.map(([k])=>{const n=st.by[k].length;return '<td class="n" style="'+(n===0&&k!=='UNR'?'color:var(--bad)':'')+'">'+n+'</td>'}).join('')+'<td class="n"><b>'+st.count+'</b></td><td class="n">'+R(st.left)+'</td><td class="n">'+(st.mine.length?R(Math.round(st.spent/st.mine.length)):'—')+'</td></tr>'}).join('');
+ const left=CATS.map(([k])=>'<td class="n">'+PLAYERS.filter(p=>p.cat===k&&!isSold(p.id)).length+'</td>').join('');
+ const top=all.slice().sort((a,b)=>b.price-a.price).slice(0,8).map((s,i)=>'<tr><td class="n">'+(i+1)+'</td><td>'+esc(PBY[s.pid].name)+' <span class="pos '+PBY[s.pid].cat+'">'+PBY[s.pid].cat+'</span></td><td>'+teamTag(TBY[s.team])+'</td><td class="n"><b>'+R(s.price)+'</b></td></tr>').join('')||'<tr><td colspan="4" class="sub">No sales yet.</td></tr>';
+ const need=PLAYERS.length-all.length;const slotsOpen=TEAMS.reduce((a,t)=>a+teamStats(t).slots,0);
+ $('main').innerHTML=topStats()+'<div class="cols"><div class="panel"><h2>Spending by team</h2>'+spendBars+'</div><div class="panel"><h2>Average price by position</h2>'+avgHtml+'</div></div>'+
+ '<div class="panel" style="margin-top:14px"><h2>Squad balance</h2><div class="tw"><table><thead><tr><th>Team</th>'+CATS.map(([k])=>'<th class="n">'+k+'</th>').join('')+'<th class="n">Squad</th><th class="n">Purse left</th><th class="n">Avg buy</th></tr></thead><tbody>'+mat+'<tr><td class="sub">Unsold left</td>'+left+'<td class="n"><b>'+need+'</b></td><td class="n sub">'+slotsOpen+' slots open</td><td></td></tr></tbody></table></div></div>'+
+ '<div class="panel" style="margin-top:14px"><h2>Top buys</h2><div class="tw"><table><thead><tr><th class="n">#</th><th>Player</th><th>Team</th><th class="n">Price</th></tr></thead><tbody>'+top+'</tbody></table></div></div>'+
+ '<div class="toolbar" style="margin-top:14px"><button class="btn" id="cp">Copy results as text</button></div>';
+ $('cp').onclick=()=>{
+  const txt=TEAMS.map(t=>{const st=teamStats(t);return t.name+' (Captain '+t.cap+') — spent '+st.spent+', left '+st.left+'\n  '+st.mine.sort((a,b)=>b.price-a.price).map(s=>PBY[s.pid].name+' ('+PBY[s.pid].cat+') '+s.price).join(', ')}).join('\n\n');
+  try{navigator.clipboard.writeText(txt).then(()=>toast('Copied'),()=>toast('Copy blocked — select text manually'))}catch(e){toast('Copy blocked')}
+ };
+}
+
+/* ---------- settings ---------- */
+function renderSettings(){
+ $('main').innerHTML=topStats()+'<div class="panel"><h2>Auction rules</h2><div class="set">'+
+ '<label>Purse per team (₹)<input id="s1" type="number" value="'+cfg.purse+'"></label>'+
+ '<label>Minimum bid (₹)<input id="s2" type="number" value="'+cfg.minBid+'"></label>'+
+ '<label>Bid step (₹)<input id="s3" type="number" value="'+cfg.step+'"></label>'+
+ '<label>Squad size incl. captain<input id="s4" type="number" value="'+cfg.squad+'"></label></div>'+
+ '<div class="toolbar" style="margin-top:12px"><button class="btn pri" id="sv">Save rules</button></div>'+
+ '<p class="sub">The official sheet lists a base price of ₹50; this desk uses ₹40 as requested. Each team must keep enough purse to fill its remaining squad slots at the minimum bid, so a team\'s “max bid” is its purse left minus the minimum for every other open slot. 55 players for 7 teams works out to about 8 per team plus the captain.</p></div>'+
+ '<div class="panel" style="margin-top:14px"><h2>Danger zone</h2><button class="btn danger" id="rall">Reset entire auction</button></div>';
+ $('sv').onclick=()=>{const n=['s1','s2','s3','s4'].map(i=>Math.round(Number($(i).value)));
+  if(n.some(x=>!isFinite(x)||x<1)){toast('Enter valid numbers');return}
+  cfg={purse:n[0],minBid:n[1],step:n[2],squad:n[3]};bid=cfg.minBid;putCfg();toast('Rules saved')};
+ $('rall').onclick=()=>ask('Remove every assignment and start over? This cannot be undone.',()=>{
+  const ids=Object.keys(sales);sales={};cur=null;render();
+  if(remote&&db){ids.forEach(id=>{try{db.doc('sales/'+id).delete().catch(fail)}catch(e){fail(e)}})}else saveLocal();
+ },'Reset all');
+}
+
+function render(){
+ renderTabs();setSync();
+ const a=document.activeElement;if(a&&a.id==='pin'&&tab==='auction')return;
+ ({auction:renderAuction,teams:renderTeams,players:renderPlayers,stats:renderStats,settings:renderSettings})[tab]();
+}
+
+/* ---------- boot ---------- */
+loadLocal();
+bid=cfg.minBid;
+render();
+(async()=>{
+ try{
+  if(!window.claude||!claude.use)return;
+  const d=await claude.use('db');
+  if(!d)return;
+  db=d;
+  let first=true;
+  db.collection('config').onSnapshot(snap=>{snap.docs.forEach(x=>{if(x.id==='main'){cfg={...DEF,...x.data()};if(first||bid<cfg.minBid)bid=cfg.minBid;render()}})},()=>{});
+  db.collection('sales').onSnapshot(snap=>{
+   const s={};snap.docs.forEach(x=>{const v=x.data();if(v&&v.pid&&PBY[v.pid]&&TBY[v.team])s[v.pid]=v});
+   sales=s;remote=true;first=false;
+   if(cur&&isSold(cur)&&tab==='auction'&&false){}
+   render();
+  },()=>{remote=false;render()});
+ }catch(e){remote=false;render()}
+})();
+})();
+</script>
+</body>
+</html>
