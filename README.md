@@ -12,3 +12,9 @@ Host it free with GitHub Pages: Settings, Pages, deploy from the `main` branch.
 
 ## Change it for your league
 Team names, squads, purse and minimum bid are plain values near the top of each file's script. The auction rules (purse, minimum bid, squad size) can also be changed in the app's Settings tab.
+
+## Live view (Match Centre, read-only)
+
+`live.html` shows the league table and stats for viewers. It reads `data.json` and refreshes every 30 seconds. Viewers cannot edit anything.
+Open it at `https://moidumuhammed.github.io/bazergaana-football-league/live.html` once the repo is public and GitHub Pages is on (Settings → Pages → Deploy from branch `main`, root).
+`data.json` is refreshed from the organiser's Match Centre on request.
