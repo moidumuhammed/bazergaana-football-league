@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31 03:52 IST",
+ "updated": "2026-12-31 09:28 IST",
  "matches": [
   {
    "id": "m01",
@@ -245,5 +245,86 @@
   "draw": 1,
   "loss": 0
  },
- "squads": {}
+ "squads": {
+  "ragnar": {
+   "players": [
+    {
+     "n": "Ajin",
+     "p": "C"
+    },
+    {
+     "n": "Vaishnav",
+     "p": "CB"
+    },
+    {
+     "n": "Daniel",
+     "p": "CM"
+    },
+    {
+     "n": "Abhijith",
+     "p": "CM"
+    },
+    {
+     "n": "Ashish",
+     "p": "CM"
+    },
+    {
+     "n": "Athul",
+     "p": "CM"
+    },
+    {
+     "n": "Amal",
+     "p": "GK"
+    },
+    {
+     "n": "Prajin",
+     "p": "UNR"
+    },
+    {
+     "n": "sanju",
+     "p": "UNR"
+    }
+   ]
+  },
+  "united": {
+   "players": [
+    {
+     "n": "Sahel",
+     "p": "C"
+    },
+    {
+     "n": "Rohith",
+     "p": "CB"
+    },
+    {
+     "n": "Aman",
+     "p": "CM"
+    },
+    {
+     "n": "Harikrishna",
+     "p": "FW"
+    },
+    {
+     "n": "Sreedev",
+     "p": "FW"
+    },
+    {
+     "n": "Mohammed Safvan",
+     "p": "FW"
+    },
+    {
+     "n": "Nihad",
+     "p": "GK"
+    },
+    {
+     "n": "Sayooj",
+     "p": "UNR"
+    },
+    {
+     "n": "jaseem",
+     "p": "UNR"
+    }
+   ]
+  }
+ }
 }
