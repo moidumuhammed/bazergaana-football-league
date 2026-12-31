@@ -27,7 +27,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
 h2{margin:0 0 10px;font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
 .sub{color:var(--mut);font-size:13px}
-.ro [data-s],.ro [data-ae],.ro [data-de],.ro [data-rm],.ro [data-add],.ro #seed,.ro .form,.ro .toolbar:has([data-add]),.ro .evs+.toolbar:has([data-ae]){display:none!important}
+.ro [data-o],.ro [data-s],.ro [data-ae],.ro [data-de],.ro [data-rm],.ro [data-add],.ro #seed,.ro .form,.ro .toolbar:has([data-add]),.ro .evs+.toolbar:has([data-ae]){display:none!important}
 .btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 13px;font-weight:700}
 .btn:hover{border-color:var(--mut)}.btn.pri{background:var(--acc);color:var(--acc-tx);border-color:var(--acc)}
 .btn.sm{padding:4px 10px;font-size:13px}.btn.danger{color:var(--bad)}.btn:disabled{opacity:.35;cursor:not-allowed}
@@ -102,7 +102,7 @@ const KO=[{id:'q1',no:15,stage:'Q1',hsrc:'P3',asrc:'P6'},{id:'q2',no:16,stage:'Q
  {id:'final',no:19,stage:'Final',hsrc:'W:sf1',asrc:'W:sf2'}];
 const DEF={win:3,draw:1,loss:0};
 let cfg={...DEF},M={},squadOv={};
-let tab='table',flt='ALL',open={};
+let tab='matches',flt='ALL',open={};
 let db=null,remote=false,RO=true;
 const LS='bgl_matches_v1';
 const $=id=>document.getElementById(id);
@@ -175,14 +175,14 @@ function seedAll(){
 const TABS=[['matches','Matches'],['table','Table'],['stats','Stats'],['schedule','Rest plan'],['squads','Squads'],['settings','Settings']];
 function renderTabs(){
  document.body.classList.toggle('ro',RO);
- $('tabs').innerHTML=TABS.filter(([k])=>!RO||k==='table'||k==='stats').map(([k,l])=>'<button class="tab'+(tab===k?' on':'')+'" data-t="'+k+'">'+l+'</button>').join('');
+ $('tabs').innerHTML=TABS.filter(([k])=>!RO||k==='matches'||k==='table'||k==='stats').map(([k,l])=>'<button class="tab'+(tab===k?' on':'')+'" data-t="'+k+'">'+l+'</button>').join('');
  $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
 }
 
 /* ---------- matches ---------- */
 function champion(){const f=M.final;const w=f&&winner(f);return w?TB[w]:null}
 function cardHtml(m){
- const H=TB[side(m,'h')],A=TB[side(m,'a')],s=score(m),isOpen=!!open[m.id];
+ const H=TB[side(m,'h')],A=TB[side(m,'a')],s=score(m),isOpen=RO?((m.events||[]).length>0||m.status==='live'):!!open[m.id];
  const st=m.status;
  const ko=m.stage!=='League';
  const pens=(ko&&st==='done'&&s.h===s.a&&m.penH!=null)?'<small>pens '+m.penH+'–'+m.penA+'</small>':'';
